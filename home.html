@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - CRM Pro{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+    <!-- Navigation -->
+    <nav class="bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-slate-900 rounded-lg flex items-center justify-center">
+                            <i data-lucide="building-2" class="w-4 h-4 text-white"></i>
+                        </div>
+                        <span class="text-xl font-bold text-slate-900">CRM Pro</span>
+                    </div>
+                    <div class="hidden md:ml-10 md:flex md:space-x-8">
+                        <a href="{{ url_for('home') }}" class="text-slate-900 border-b-2 border-slate-900 px-1 pt-1 pb-4 text-sm font-medium">Dashboard</a>
+                       <a href="{{ url_for('show_add_form') }}" class="text-slate-600 hover:text-slate-900 px-1 pt-1 pb-4 text-sm font-medium">
+    Add Customer
+</a>
+
+</form>
+                    <a href="#" class="text-slate-600 hover:text-slate-900 px-1 pt-1 pb-4 text-sm font-medium">Deals</a>
+                        <a href="#" class="text-slate-600 hover:text-slate-900 px-1 pt-1 pb-4 text-sm font-medium">Reports</a>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-slate-600">Welcome, {{ session.username }}</span>
+                    <a href="{{ url_for('logout') }}" class="text-slate-600 hover:text-slate-900 flex items-center space-x-1">
+    <i data-lucide="log-out" class="w-5 h-5"></i>
+    <span>Logout</span>
+</a>
+
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="max-w-7xl mx-auto py-6 px-4 sm:px-6 lg:px-8">
+        <!-- Header -->
+        <div class="mb-8">
+            <h1 class="text-2xl font-bold text-slate-900">Dashboard</h1>
+            <p class="text-slate-600">Welcome back! Here's what's happening with your business.</p>
+        </div>
+
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white border border-slate-200 rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Total Customers</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ stats.total_customers }}</p>
+                    </div>
+                    <i data-lucide="users" class="w-8 h-8 text-blue-600"></i>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Active Deals</p>
+                        <p class="text-2xl font-bold text-slate-900">{{ stats.active_deals }}</p>
+                    </div>
+                    <i data-lucide="target" class="w-8 h-8 text-green-600"></i>
+                </div>
+            </div>
+
+            <div class="bg-white border border-slate-200 rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600">Total Revenue</p>
+                        <p class="text-2xl font-bold text-slate-900">${{ "%.2f"|format(stats.total_revenue) }}</p>
+                    </div>
+                    <i data-lucide="dollar-sign" class="w-8 h-8 text-emerald-600"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Content Grid -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Recent Customers -->
+            <div class="bg-white border border-slate-200 rounded-lg">
+                <div class="p-6 border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-slate-900">Recent Customers</h3>
+                            <p class="text-sm text-slate-600">Latest customers added to your CRM</p>
+                        </div>
+                       <a href="{{ url_for('show_add_form') }}" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-md text-sm font-medium">
+    Add Customer
+</a>
+
+                    </div>
+                </div>
+                <div class="p-6">
+                    {% if recent_customers %}
+                        <div class="space-y-4">
+                            {% for customer in recent_customers %}
+                            <div class="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-10 h-10 bg-slate-200 rounded-full flex items-center justify-center">
+                                        <span class="text-slate-700 font-medium">{{ customer.name[:2].upper() }}</span>
+                                    </div>
+                                    <div>
+                                        <p class="font-medium text-slate-900">{{ customer.name }}</p>
+                                        <p class="text-sm text-slate-600">{{ customer.company or 'No company' }}</p>
+                                    </div>
+                                </div>
+                                <span class="px-2 py-1 text-xs font-medium rounded-full
+                                    {% if customer.status == 'Active' %}bg-green-100 text-green-800
+                                    {% elif customer.status == 'Lead' %}bg-blue-100 text-blue-800
+                                    {% else %}bg-yellow-100 text-yellow-800{% endif %}">
+                                    {{ customer.status }}
+                                </span>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-slate-600 text-center py-8">No customers yet. <a href="{{ url_for('add_customer') }}" class="text-slate-900 font-medium">Add your first customer</a></p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Recent Deals -->
+            <div class="bg-white border border-slate-200 rounded-lg">
+                <div class="p-6 border-b border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h3 class="text-lg font-semibold text-slate-900">Recent Deals</h3>
+                            <p class="text-sm text-slate-600">Your latest sales opportunities</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="p-6">
+                    {% if recent_deals %}
+                        <div class="space-y-4">
+                            {% for deal in recent_deals %}
+                            <div class="p-3 bg-slate-50 rounded-lg">
+                                <div class="flex items-center justify-between mb-2">
+                                    <p class="font-medium text-slate-900">{{ deal.name }}</p>
+                                    <p class="font-semibold text-slate-900">${{ "%.2f"|format(deal.value) }}</p>
+                                </div>
+                                <div class="flex items-center justify-between">
+                                    <p class="text-sm text-slate-600">{{ deal.customer_name or 'No customer' }}</p>
+                                    <div class="flex items-center space-x-2">
+                                        <span class="px-2 py-1 text-xs font-medium bg-slate-100 text-slate-700 rounded-full">{{ deal.stage }}</span>
+                                        <span class="text-sm text-slate-600">{{ deal.probability }}%</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <p class="text-slate-600 text-center py-8">No deals yet.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
+
